@@ -6,11 +6,13 @@
  * Compares the original first-order model against the new model on identical
  * matchups and seeds:
  *
- *   A  Quick games    2,000 games x  60 rounds   all six opponents
+ *   A  Quick games    2,000 games x  60 rounds   six opponents
  *   B  Long sessions     60 games x 400 rounds   the two opponents that change
  *                                                behaviour mid-game
  *   C  Habit change      60 games x 1,100 rounds  only the 500 rounds after the
  *                                                player switches pattern count
+ *   D  Difficulty ladder 500 games x  60 rounds  easy / medium / hard, so the
+ *                                                levels are measured, not claimed
  *
  * Seeds here are disjoint from the seeds tune.js used to pick the parameters.
  * Writes results/measurements.json and prints the tables.
@@ -46,6 +48,17 @@ const REGIMES = [
     rounds: 1100,
     scoreFrom: 600,
     opponents: ['phases']
+  },
+  {
+    // The three difficulties offered in the page, measured on the same seeds so
+    // "easy" can be shown to be easier instead of asserted.
+    id: 'levels',
+    label: 'D. Difficulty ladder',
+    note: '500 games x 60 rounds, the three levels the page offers',
+    games: 500,
+    rounds: 60,
+    models: ['easy', 'medium', 'hard'],
+    opponents: ['random', 'constant', 'cycle', 'human', 'human2', 'drifter']
   }
 ];
 
@@ -76,8 +89,9 @@ const pct = (x) => (x * 100).toFixed(1) + '%';
 const report = { params: PARAMS, seeds: SEEDS, regimes: {} };
 
 for (const regime of REGIMES) {
+  const models = regime.models || ['order1', 'order2'];
   const rows = E.runSuite({
-    models: ['order1', 'order2'],
+    models: models,
     games: regime.games,
     rounds: regime.rounds,
     seeds: SEEDS,
@@ -87,7 +101,7 @@ for (const regime of REGIMES) {
   });
 
   const cells = [];
-  for (const model of ['order1', 'order2']) {
+  for (const model of models) {
     for (const opponent of regime.opponents) {
       const subset = rows.filter((r) => r.model === model && r.opponent === opponent);
       cells.push(Object.assign({ model, opponent, name: E.OPPONENT_LABELS[opponent] }, aggregate(subset, regime.games, regime.rounds)));
@@ -117,32 +131,50 @@ for (const regime of REGIMES) {
     );
   }
 
-  const gain = {};
-  for (const opponent of regime.opponents) {
-    const a = cells.find((c) => c.model === 'order1' && c.opponent === opponent);
-    const b = cells.find((c) => c.model === 'order2' && c.opponent === opponent);
-    gain[opponent] = {
-      order1: a.aiWinRate,
-      order2: b.aiWinRate,
-      deltaPoints: (b.aiWinRate - a.aiWinRate) * 100,
-      n: b.n
-    };
-  }
-  console.log('\norder-2 minus order-1, percentage points:');
-  for (const [k, v] of Object.entries(gain)) {
-    console.log('  ' + k.padEnd(10), (v.deltaPoints >= 0 ? '+' : '') + v.deltaPoints.toFixed(1) + ' pts');
-  }
-
-  report.regimes[regime.id] = {
+  const entry = {
     label: regime.label,
     note: regime.note,
     games: regime.games * SEEDS.length,
     roundsPerGame: regime.rounds,
     scoreFrom: regime.scoreFrom || 0,
     warmupRounds: 10,
-    cells,
-    gain
+    cells
   };
+
+  if (models.includes('order1') && models.includes('order2')) {
+    const gain = {};
+    for (const opponent of regime.opponents) {
+      const a = cells.find((c) => c.model === 'order1' && c.opponent === opponent);
+      const b = cells.find((c) => c.model === 'order2' && c.opponent === opponent);
+      gain[opponent] = {
+        order1: a.aiWinRate,
+        order2: b.aiWinRate,
+        deltaPoints: (b.aiWinRate - a.aiWinRate) * 100,
+        n: b.n
+      };
+    }
+    console.log('\norder-2 minus order-1, percentage points:');
+    for (const [k, v] of Object.entries(gain)) {
+      console.log('  ' + k.padEnd(10), (v.deltaPoints >= 0 ? '+' : '') + v.deltaPoints.toFixed(1) + ' pts');
+    }
+    entry.gain = gain;
+  } else {
+    const ladder = {};
+    for (const opponent of regime.opponents) {
+      ladder[opponent] = { n: cells[0].n };
+      for (const model of models) {
+        const c = cells.find((x) => x.model === model && x.opponent === opponent);
+        ladder[opponent][model] = c.aiWinRate;
+      }
+    }
+    console.log('\nwin rate by level (n = ' + cells[0].n.toLocaleString('en-US') + ' per cell):');
+    for (const [k, v] of Object.entries(ladder)) {
+      console.log('  ' + k.padEnd(10), models.map((m) => m + ' ' + pct(v[m])).join('   '));
+    }
+    entry.ladder = ladder;
+  }
+
+  report.regimes[regime.id] = entry;
 }
 
 const outDir = path.join(__dirname, 'results');
