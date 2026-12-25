@@ -403,7 +403,7 @@ main, .site-head, .site-foot { position: relative; z-index: 1; max-width: 1120px
 }
 .result-big span { font-size: 0.82rem; color: var(--muted); }
 
-.result-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .result-grid div { text-align: center; padding: 12px 6px; border-radius: 14px; background: rgba(0, 0, 0, 0.22); }
 .result-grid b { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 1.2rem; font-weight: 500; }
 .result-grid span { font-size: 0.74rem; color: var(--muted); }
