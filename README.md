@@ -11,7 +11,7 @@ table had no data or a tie, it played at random. It had never been measured, so 
 was no evidence the "AI" beat anything.
 
 This version keeps the idea and fixes the parts that were guesses: a richer model, a
-real benchmark against six opponent types, and a browser build where anyone can rerun
+real benchmark against seven opponent types, and a browser build where anyone can rerun
 the measurement.
 
 ---
@@ -54,9 +54,38 @@ grid, the constraints and the runner-up configurations are in `tune.js`.
 
 ---
 
+## What the page does (version 2.1)
+
+Everything below runs in the browser with the same `engine.js` the benchmark uses.
+None of it changes the model: `node simulate.js` reproduces regimes A–C byte for byte
+from version 2.
+
+- **«الـAI عرف عنك إيه» (what the AI has learned about you).** After every round the
+  page re-reads your own round log and prints statements such as *"when you lose you
+  switch move 62% of the time, and mostly to paper"*. Each statement is computed from
+  the rounds actually played and carries its sample size ("من 21 خسارة"). Nothing is
+  canned: below 20 rounds the panel says there is not enough data yet, and a player
+  with no stable pattern gets told exactly that. The analysis lives in `insights.js`
+  and is covered by tests, so a sentence cannot drift from the numbers behind it.
+- **Challenge mode.** 50 rounds, you win if you win more rounds than the AI. The best
+  run is kept in `localStorage` and shown before the next attempt.
+- **Three difficulty levels.** `easy` is mostly random with a minority of frequency
+  counters, `medium` is the original order-1 model, `hard` is the tuned model and the
+  default. Regime D below measures all three.
+- **Generated sound.** Music, drum and bell are built from Web Audio oscillators, a
+  noise buffer and gain envelopes in `sound.js`: no audio files, nothing downloaded,
+  nothing to license. Audio starts only after the first tap (autoplay rules), the mute
+  button remembers its state, and the music stays quiet in the background and swells
+  when a round resolves. The engine and the simulation never call into it.
+- **More Egyptian lines.** Lines for a win, a loss, a draw, for the moment the model
+  predicts you correctly, and for the moment you change your habit; never the same
+  line twice in a row.
+
+---
+
 ## How it was measured
 
-Six synthetic opponents, chosen to bracket how people actually play:
+Seven synthetic opponents, chosen to bracket how people actually play:
 
 | opponent | behaviour |
 | --- | --- |
@@ -74,6 +103,8 @@ Three regimes, 3 seeds each, all with Wilson 95% intervals:
 - **B. Long sessions** — 60 games × 400 rounds. `n = 72,000` per cell.
 - **C. Habit change** — 60 games × 1,100 rounds, scoring only the 500 rounds after the
   switch. `n = 90,000` per cell.
+- **D. Difficulty ladder** — 500 games × 60 rounds, the three levels the page offers.
+  `n = 90,000` per cell.
 
 Each game starts with an empty memory, the way a real session does. Raw output:
 `results/measurements.json`. Reproduce with `node simulate.js`.
@@ -101,6 +132,23 @@ Each game starts with an empty memory, the way a real session does. Raw output:
 | opponent | original | this model | change |
 | --- | ---: | ---: | ---: |
 | New pattern after 600 rounds | 0.0% | **96.2%** | **+96.2** |
+
+### D. Difficulty ladder (n = 90,000 per cell)
+
+The levels are measured, not asserted. Same seeds as everything else:
+
+| opponent | easy | medium | hard |
+| --- | ---: | ---: | ---: |
+| Random | 33.1% | 33.2% | 33.3% |
+| Constant (always rock) | 50.0% | 97.8% | 99.8% |
+| Fixed cycle | 32.9% | 95.6% | 94.0% |
+| Human-like (adaptive) | 32.6% | 31.7% | 44.0% |
+| Human-like (mild) | 33.3% | 32.5% | 36.8% |
+| Strategy-switching | 39.6% | 70.8% | 75.9% |
+
+`easy` sits at the random baseline against anything with structure, `medium` is the
+original model, and `hard` is the tuned one. That is the intended shape: the page's
+default is the model every other number in this README was measured with.
 
 ---
 
@@ -144,11 +192,14 @@ Each game starts with an empty memory, the way a real session does. Raw output:
 engine.js            the model, the opponents and the simulation harness (browser + Node)
 index.html           the game, in Arabic with an RTL layout
 styles.css           its styling
-app.js               game screen, result card, share button, benchmark runner
+app.js               game screen, challenge mode, result card, share button, benchmark runner
+insights.js          turns your round log into statements about how you play (with n)
+sound.js             music, drum and bell generated with the Web Audio API, no files
 benchmark-worker.js  runs the measurement suite in the browser
 tune.js              hyperparameter search (tuning seeds only)
 simulate.js          the measurement behind every number above
-test.js              correctness checks, including the decay regression test
+test.js              16 checks: the rules, the model, the decay regression, the insight
+                     statements and the difficulty levels
 results/             raw measurement output
 assets/              the original hand-drawn artwork, cleaned and renamed
 ```
@@ -156,7 +207,7 @@ assets/              the original hand-drawn artwork, cleaned and renamed
 ## Run it
 
 ```bash
-node test.js        # correctness checks
+node test.js        # 16 correctness checks
 node simulate.js    # reproduce the tables above, writes results/measurements.json
 node tune.js        # rerun the hyperparameter search (takes ~35s)
 ```
