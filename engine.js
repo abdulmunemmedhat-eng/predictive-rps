@@ -136,6 +136,40 @@
     this.prev = playerMove;
   };
 
+  // ------------------------------------------------------------ easy level
+
+  // The "easy" difficulty: mostly random, with a minority of frequency counters
+  // so a player who hammers one single move still gets punished now and then.
+  // It looks at no history and no context: it cannot predict a sequence.
+  function EasyModel(rand, params) {
+    this.rand = rand;
+    this.randomShare = params && params.randomShare != null ? params.randomShare : 0.75;
+    this.reset();
+  }
+
+  EasyModel.prototype.reset = function () {
+    this.glob = emptyCounts();
+  };
+
+  EasyModel.prototype.predict = function () {
+    if (sum(this.glob) === 0 || this.rand() < this.randomShare) {
+      return { aiMove: uniform(this.rand), predicted: null, probs: null, confidence: 0, source: 'easy - random' };
+    }
+    var probs = laplace(this.glob, 0.5);
+    var predicted = argmax(probs, this.glob);
+    return {
+      aiMove: COUNTER[predicted],
+      predicted: predicted,
+      probs: probs,
+      confidence: probs[predicted],
+      source: 'easy - counter'
+    };
+  };
+
+  EasyModel.prototype.observe = function (playerMove) {
+    this.glob[playerMove] += 1;
+  };
+
   // -------------------------------------------------------- new model, order 2
 
   // Chosen by tune.js on a seed range that is disjoint from the measurement seeds.
@@ -405,8 +439,15 @@
     return [(centre - margin) / denom, (centre + margin) / denom];
   }
 
+  // The three difficulties offered in the UI. 'hard' is the tuned model and the
+  // one every number in the README was measured with.
+  var LEVELS = ['easy', 'medium', 'hard'];
+  var LEVEL_LABELS = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+
   function makeModel(kind, rand, params) {
-    return kind === 'order1' ? new Order1Model(rand) : new Order2Model(rand, params);
+    if (kind === 'easy') return new EasyModel(rand, params);
+    if (kind === 'order1' || kind === 'medium') return new Order1Model(rand);
+    return new Order2Model(rand, params);
   }
 
   /**
@@ -472,7 +513,7 @@
       ci95: ci,
       postWarmupWinRate: lateN ? lateAiWins / lateN : null,
       postWarmupN: lateN,
-      params: kind === 'order2' ? (opts.params || DEFAULT_PARAMS) : null,
+      params: kind === 'order2' || kind === 'hard' ? (opts.params || DEFAULT_PARAMS) : null,
       seed: seed
     };
   }
@@ -507,10 +548,13 @@
     COUNTER: COUNTER,
     OPPONENTS: OPPONENTS,
     OPPONENT_LABELS: OPPONENT_LABELS,
+    LEVELS: LEVELS,
+    LEVEL_LABELS: LEVEL_LABELS,
     DEFAULT_PARAMS: DEFAULT_PARAMS,
     mulberry32: mulberry32,
     result: result,
     Order1Model: Order1Model,
+    EasyModel: EasyModel,
     Order2Model: Order2Model,
     makeOpponent: makeOpponent,
     makeModel: makeModel,
