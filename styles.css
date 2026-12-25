@@ -380,7 +380,9 @@ main, .site-head, .site-foot { position: relative; z-index: 1; max-width: 1120px
 .result-big { text-align: center; }
 .result-big b {
   display: block;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'Tajawal', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   font-size: clamp(2.6rem, 7vw, 3.6rem);
   font-weight: 500;
   line-height: 1;
