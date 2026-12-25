@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>حجر ورقة مقص: موديل بيتعلّم طريقة لعبك</title>
+<meta name="description" content="لعبة حجر ورقة مقص ضد موديل Markov من الدرجة التانية مع Laplace smoothing ونسيان تدريجي، ونتايج قياس حقيقية ضد ستة أنواع لاعبين." />
+<meta name="theme-color" content="#0b0f1a" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="assets/rock.png" />
+</head>
+<body>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+
+<header class="site-head">
+  <div class="brand">
+    <img src="assets/rock.png" alt="" class="brand-mark" />
+    <div>
+      <h1>حجر ورقة مقص</h1>
+      <p class="tagline">موديل <span class="mono">Markov</span> بيتعلّم طريقة لعبك، جولة ورا جولة</p>
+    </div>
+  </div>
+  <nav class="head-links">
+    <a href="#benchmark">القياس</a>
+    <a href="https://github.com/abdulmunemmedhat-eng/predictive-rps" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="arena-grid">
+    <!-- ============ اللعب ============ -->
+    <div class="panel arena">
+      <div class="round-row">
+        <span class="chip">الجولة <b id="roundNum">0</b></span>
+        <span class="chip chip-quiet">الـAI بيتعلم من كل جولة</span>
+      </div>
+
+      <div class="battle">
+        <div class="fighter">
+          <span class="fighter-label">انت</span>
+          <div class="hand hand-you" id="handYou">
+            <img src="assets/rock.png" alt="" id="imgYou" />
+          </div>
+          <span class="fighter-score" id="scoreYou">0</span>
+        </div>
+
+        <div class="vs">
+          <span>VS</span>
+        </div>
+
+        <div class="fighter">
+          <span class="fighter-label">الـAI</span>
+          <div class="hand hand-ai" id="handAi">
+            <img src="assets/rock.png" alt="" id="imgAi" />
+          </div>
+          <span class="fighter-score" id="scoreAi">0</span>
+        </div>
+      </div>
+
+      <div class="banner" id="banner">اختار حركتك وابدأ</div>
+      <p class="commentary" id="commentary">الـAI لسه مشفتهوش. أول كام جولة هيلعب عشوائي لحد ما يجمع بيانات.</p>
+
+      <div class="moves" id="moves">
+        <button class="move move-rock" data-move="rock">
+          <img src="assets/rock.png" alt="" />
+          <span>حجر</span>
+        </button>
+        <button class="move move-paper" data-move="paper">
+          <img src="assets/paper.png" alt="" />
+          <span>ورقة</span>
+        </button>
+        <button class="move move-scissors" data-move="scissors">
+          <img src="assets/scissors.png" alt="" />
+          <span>مقص</span>
+        </button>
+      </div>
+
+      <div class="arena-foot">
+        <button class="btn btn-ghost" id="resetBtn">امسح ذاكرة الـAI</button>
+        <button class="btn btn-primary" id="resultBtn">شوف نتيجتك</button>
+      </div>
+    </div>
+
+    <!-- ============ الحالة ============ -->
+    <aside class="side">
+      <div class="panel stats">
+        <h2>النتايج</h2>
+        <div class="stat-row">
+          <div class="stat"><b id="statRounds">0</b><span>جولات</span></div>
+          <div class="stat"><b id="statYou">0</b><span>كسبت</span></div>
+          <div class="stat"><b id="statAi">0</b><span>الـAI</span></div>
+          <div class="stat"><b id="statDraw">0</b><span>تعادل</span></div>
+        </div>
+
+        <div class="rate">
+          <div class="rate-head">
+            <span>نسبة فوز الـAI</span>
+            <b id="rateValue">—</b>
+          </div>
+          <div class="rate-track">
+            <div class="rate-fill" id="rateFill"></div>
+            <div class="rate-baseline" title="خط الأساس 33.3%">
+              <span>33.3%</span>
+            </div>
+          </div>
+          <p class="rate-note" id="rateNote">خط الأساس: لاعب عشوائي بيكسب 33.3% من الجولات.</p>
+        </div>
+      </div>
+
+      <div class="panel thinking">
+        <h2>الـAI بيحسب إيه</h2>
+        <p class="prediction" id="prediction">لسه مفيش بيانات كفاية.</p>
+        <div class="probs" id="probs">
+          <div class="prob"><span>حجر</span><div class="prob-track"><i data-move="rock"></i></div><b data-pct="rock">—</b></div>
+          <div class="prob"><span>ورقة</span><div class="prob-track"><i data-move="paper"></i></div><b data-pct="paper">—</b></div>
+          <div class="prob"><span>مقص</span><div class="prob-track"><i data-move="scissors"></i></div><b data-pct="scissors">—</b></div>
+        </div>
+        <p class="source">المصدر: <span id="sourceLabel">—</span> · الثقة <span id="confidence">—</span></p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ============ كارت النتيجة ============ -->
+  <section class="panel result-card" id="resultCard" hidden>
+    <div class="result-head">
+      <h2>نتيجتك</h2>
+      <button class="btn btn-ghost btn-sm" id="closeResult">إغلاق</button>
+    </div>
+    <div class="result-body">
+      <div class="result-big">
+        <b id="resultRate">—</b>
+        <span>نسبة فوز الـAI</span>
+      </div>
+      <div class="result-grid">
+        <div><b id="resultRounds">0</b><span>جولة</span></div>
+        <div><b id="resultYou">0</b><span>كسبت انت</span></div>
+        <div><b id="resultAi">0</b><span>كسب الـAI</span></div>
+        <div><b id="resultDelta">—</b><span>فرق عن 33.3%</span></div>
+      </div>
+    </div>
+    <div class="result-foot">
+      <button class="btn btn-primary" id="shareBtn">شارك نتيجتك</button>
+      <span class="share-note" id="shareNote"></span>
+    </div>
+  </section>
+
+  <!-- ============ القياس ============ -->
+  <section class="panel benchmark" id="benchmark">
+    <div class="bench-head">
+      <div>
+        <h2>القياس</h2>
+        <p>نفس الكود اللي بيلعب بيه الـAI، بيتشغّل هنا في المتصفح ضد ستة أنواع لاعبين. الأرقام دي مش تقديرات، دي تشغيل حقيقي.</p>
+      </div>
+      <button class="btn btn-primary" id="runBench">شغّل القياس</button>
+    </div>
+
+    <div class="progress" id="progressWrap" hidden>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="progressText">بيبدأ…</span>
+    </div>
+
+    <div class="tables" id="tables"></div>
+
+    <p class="bench-note">
+      كل خلية: 2,000 جولة × 60 جولة قصيرة، أو 60 جولة × 400، أو 1,100 جولة للاختبار الأخير، على 3 بذور مختلفة.
+      <span class="mono">n</span> = عدد الجولات اللي اتقاس عليها. الأرقام الكاملة في الـ<span class="mono">README</span>.
+    </p>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>
+    الموديل: <span class="mono">Markov</span> من الدرجة التانية + <span class="mono">Laplace smoothing</span> +
+    <span class="mono">decay</span> تدريجي، بيختار الحركة بأعلى توقع.
+    الكود والقياس كله مفتوح على
+    <a href="https://github.com/abdulmunemmedhat-eng/predictive-rps" target="_blank" rel="noopener">GitHub</a>.
+  </p>
+  <p class="fine">PolyForm Noncommercial 1.0.0 · الرسومات الأصلية من نسخة عبدالمنعم الأولى</p>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
