@@ -1,0 +1,470 @@
+{
+  "params": {
+    "alpha": 0.5,
+    "decay": 0.97,
+    "gamma": 1,
+    "prior": 1,
+    "epsilon": 0.05,
+    "epsilonGate": 0.8,
+    "policy": "counter"
+  },
+  "seeds": [
+    5001,
+    5002,
+    5003
+  ],
+  "regimes": {
+    "quick": {
+      "label": "A. Quick games",
+      "note": "2,000 games x 60 rounds",
+      "games": 6000,
+      "roundsPerGame": 60,
+      "scoreFrom": 0,
+      "warmupRounds": 10,
+      "cells": [
+        {
+          "model": "order1",
+          "opponent": "random",
+          "name": "Random",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 120068,
+          "playerWins": 119918,
+          "draws": 120014,
+          "aiWinRate": 0.3335222222222222,
+          "playerWinRate": 0.33310555555555554,
+          "drawRate": 0.33337222222222224,
+          "ci95": [
+            0.3319838946826854,
+            0.33506410259900254
+          ],
+          "postWarmupWinRate": 0.3336766666666667,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order1",
+          "opponent": "constant",
+          "name": "Constant (always rock)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 351936,
+          "playerWins": 4170,
+          "draws": 3894,
+          "aiWinRate": 0.9776,
+          "playerWinRate": 0.011583333333333333,
+          "drawRate": 0.010816666666666667,
+          "ci95": [
+            0.9771114852221171,
+            0.9780783222159072
+          ],
+          "postWarmupWinRate": 1,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order1",
+          "opponent": "cycle",
+          "name": "Fixed pattern (rock -> paper -> scissors)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 343976,
+          "playerWins": 8108,
+          "draws": 7916,
+          "aiWinRate": 0.9554888888888889,
+          "playerWinRate": 0.02252222222222222,
+          "drawRate": 0.021988888888888888,
+          "ci95": [
+            0.9548103497715014,
+            0.9561577073221701
+          ],
+          "postWarmupWinRate": 1,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order1",
+          "opponent": "human",
+          "name": "Human-like (adaptive)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 113985,
+          "playerWins": 140177,
+          "draws": 105838,
+          "aiWinRate": 0.316625,
+          "playerWinRate": 0.38938055555555556,
+          "drawRate": 0.29399444444444445,
+          "ci95": [
+            0.31510746958344604,
+            0.3181464438609682
+          ],
+          "postWarmupWinRate": 0.31725333333333333,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order1",
+          "opponent": "human2",
+          "name": "Human-like (mild)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 115798,
+          "playerWins": 133255,
+          "draws": 110947,
+          "aiWinRate": 0.3216611111111111,
+          "playerWinRate": 0.3701527777777778,
+          "drawRate": 0.3081861111111111,
+          "ci95": [
+            0.3201371442230471,
+            0.3231888839668837
+          ],
+          "postWarmupWinRate": 0.3210133333333333,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order1",
+          "opponent": "drifter",
+          "name": "Strategy-switching (changes policy mid-game)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 256749,
+          "playerWins": 55788,
+          "draws": 47463,
+          "aiWinRate": 0.7131916666666667,
+          "playerWinRate": 0.15496666666666667,
+          "drawRate": 0.13184166666666666,
+          "ci95": [
+            0.7117120055375539,
+            0.7146667780276152
+          ],
+          "postWarmupWinRate": 0.71746,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order2",
+          "opponent": "random",
+          "name": "Random",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 120028,
+          "playerWins": 119698,
+          "draws": 120274,
+          "aiWinRate": 0.3334111111111111,
+          "playerWinRate": 0.3324944444444444,
+          "drawRate": 0.33409444444444447,
+          "ci95": [
+            0.33187291296401417,
+            0.33495286446669714
+          ],
+          "postWarmupWinRate": 0.33332,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order2",
+          "opponent": "constant",
+          "name": "Constant (always rock)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 359040,
+          "playerWins": 495,
+          "draws": 465,
+          "aiWinRate": 0.9973333333333333,
+          "playerWinRate": 0.001375,
+          "drawRate": 0.0012916666666666667,
+          "ci95": [
+            0.9971594820415643,
+            0.9974965709299126
+          ],
+          "postWarmupWinRate": 1,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order2",
+          "opponent": "cycle",
+          "name": "Fixed pattern (rock -> paper -> scissors)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 338408,
+          "playerWins": 2246,
+          "draws": 19346,
+          "aiWinRate": 0.9400222222222222,
+          "playerWinRate": 0.006238888888888889,
+          "drawRate": 0.05373888888888889,
+          "ci95": [
+            0.9392418752588393,
+            0.9407931785788826
+          ],
+          "postWarmupWinRate": 0.9919333333333333,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order2",
+          "opponent": "human",
+          "name": "Human-like (adaptive)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 158346,
+          "playerWins": 114829,
+          "draws": 86825,
+          "aiWinRate": 0.43985,
+          "playerWinRate": 0.31896944444444447,
+          "drawRate": 0.24118055555555556,
+          "ci95": [
+            0.4382292087690478,
+            0.4414720749047436
+          ],
+          "postWarmupWinRate": 0.46287333333333336,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order2",
+          "opponent": "human2",
+          "name": "Human-like (mild)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 132626,
+          "playerWins": 124730,
+          "draws": 102644,
+          "aiWinRate": 0.36840555555555554,
+          "playerWinRate": 0.34647222222222224,
+          "drawRate": 0.2851222222222222,
+          "ci95": [
+            0.36683124742305256,
+            0.3699826720727541
+          ],
+          "postWarmupWinRate": 0.3760233333333333,
+          "postWarmupN": 300000
+        },
+        {
+          "model": "order2",
+          "opponent": "drifter",
+          "name": "Strategy-switching (changes policy mid-game)",
+          "games": 6000,
+          "roundsPerGame": 60,
+          "n": 360000,
+          "aiWins": 271564,
+          "playerWins": 45466,
+          "draws": 42970,
+          "aiWinRate": 0.7543444444444445,
+          "playerWinRate": 0.12629444444444443,
+          "drawRate": 0.11936111111111111,
+          "ci95": [
+            0.7529355421497869,
+            0.7557479187208584
+          ],
+          "postWarmupWinRate": 0.76283,
+          "postWarmupN": 300000
+        }
+      ],
+      "gain": {
+        "random": {
+          "order1": 0.3335222222222222,
+          "order2": 0.3334111111111111,
+          "deltaPoints": -0.011111111111111738,
+          "n": 360000
+        },
+        "constant": {
+          "order1": 0.9776,
+          "order2": 0.9973333333333333,
+          "deltaPoints": 1.973333333333327,
+          "n": 360000
+        },
+        "cycle": {
+          "order1": 0.9554888888888889,
+          "order2": 0.9400222222222222,
+          "deltaPoints": -1.546666666666674,
+          "n": 360000
+        },
+        "human": {
+          "order1": 0.316625,
+          "order2": 0.43985,
+          "deltaPoints": 12.322500000000003,
+          "n": 360000
+        },
+        "human2": {
+          "order1": 0.3216611111111111,
+          "order2": 0.36840555555555554,
+          "deltaPoints": 4.674444444444442,
+          "n": 360000
+        },
+        "drifter": {
+          "order1": 0.7131916666666667,
+          "order2": 0.7543444444444445,
+          "deltaPoints": 4.115277777777782,
+          "n": 360000
+        }
+      }
+    },
+    "long": {
+      "label": "B. Long sessions",
+      "note": "60 games x 400 rounds",
+      "games": 180,
+      "roundsPerGame": 400,
+      "scoreFrom": 0,
+      "warmupRounds": 10,
+      "cells": [
+        {
+          "model": "order1",
+          "opponent": "human",
+          "name": "Human-like (adaptive)",
+          "games": 180,
+          "roundsPerGame": 400,
+          "n": 72000,
+          "aiWins": 25314,
+          "playerWins": 26790,
+          "draws": 19896,
+          "aiWinRate": 0.35158333333333336,
+          "playerWinRate": 0.3720833333333333,
+          "drawRate": 0.2763333333333333,
+          "ci95": [
+            0.3481037644430173,
+            0.3550787385040966
+          ],
+          "postWarmupWinRate": 0.35216524216524214,
+          "postWarmupN": 70200
+        },
+        {
+          "model": "order1",
+          "opponent": "drifter",
+          "name": "Strategy-switching (changes policy mid-game)",
+          "games": 180,
+          "roundsPerGame": 400,
+          "n": 72000,
+          "aiWins": 43717,
+          "playerWins": 13167,
+          "draws": 15116,
+          "aiWinRate": 0.6071805555555555,
+          "playerWinRate": 0.182875,
+          "drawRate": 0.20994444444444443,
+          "ci95": [
+            0.6036076474767056,
+            0.610742027308726
+          ],
+          "postWarmupWinRate": 0.6042165242165242,
+          "postWarmupN": 70200
+        },
+        {
+          "model": "order2",
+          "opponent": "human",
+          "name": "Human-like (adaptive)",
+          "games": 180,
+          "roundsPerGame": 400,
+          "n": 72000,
+          "aiWins": 37570,
+          "playerWins": 17663,
+          "draws": 16767,
+          "aiWinRate": 0.5218055555555555,
+          "playerWinRate": 0.24531944444444445,
+          "drawRate": 0.232875,
+          "ci95": [
+            0.5181557868506895,
+            0.5254529975750105
+          ],
+          "postWarmupWinRate": 0.5268091168091168,
+          "postWarmupN": 70200
+        },
+        {
+          "model": "order2",
+          "opponent": "drifter",
+          "name": "Strategy-switching (changes policy mid-game)",
+          "games": 180,
+          "roundsPerGame": 400,
+          "n": 72000,
+          "aiWins": 53897,
+          "playerWins": 8900,
+          "draws": 9203,
+          "aiWinRate": 0.7485694444444444,
+          "playerWinRate": 0.12361111111111112,
+          "drawRate": 0.12781944444444446,
+          "ci95": [
+            0.7453873516553581,
+            0.7517250145018106
+          ],
+          "postWarmupWinRate": 0.749957264957265,
+          "postWarmupN": 70200
+        }
+      ],
+      "gain": {
+        "human": {
+          "order1": 0.35158333333333336,
+          "order2": 0.5218055555555555,
+          "deltaPoints": 17.022222222222215,
+          "n": 72000
+        },
+        "drifter": {
+          "order1": 0.6071805555555555,
+          "order2": 0.7485694444444444,
+          "deltaPoints": 14.13888888888889,
+          "n": 72000
+        }
+      }
+    },
+    "phases": {
+      "label": "C. Habit change",
+      "note": "60 games x 1,100 rounds, scored after round 600",
+      "games": 180,
+      "roundsPerGame": 1100,
+      "scoreFrom": 600,
+      "warmupRounds": 10,
+      "cells": [
+        {
+          "model": "order1",
+          "opponent": "phases",
+          "name": "Habit change (new pattern after 600 rounds)",
+          "games": 180,
+          "roundsPerGame": 1100,
+          "n": 90000,
+          "aiWins": 0,
+          "playerWins": 0,
+          "draws": 90000,
+          "aiWinRate": 0,
+          "playerWinRate": 0,
+          "drawRate": 1,
+          "ci95": [
+            0,
+            0.00004268105403536249
+          ],
+          "postWarmupWinRate": 0,
+          "postWarmupN": 90000
+        },
+        {
+          "model": "order2",
+          "opponent": "phases",
+          "name": "Habit change (new pattern after 600 rounds)",
+          "games": 180,
+          "roundsPerGame": 1100,
+          "n": 90000,
+          "aiWins": 86555,
+          "playerWins": 163,
+          "draws": 3282,
+          "aiWinRate": 0.9617222222222223,
+          "playerWinRate": 0.0018111111111111112,
+          "drawRate": 0.03646666666666667,
+          "ci95": [
+            0.9604488853104124,
+            0.9629561455518
+          ],
+          "postWarmupWinRate": 0.9617222222222223,
+          "postWarmupN": 90000
+        }
+      ],
+      "gain": {
+        "phases": {
+          "order1": 0,
+          "order2": 0.9617222222222223,
+          "deltaPoints": 96.17222222222223,
+          "n": 90000
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-25T20:00:05.617Z",
+  "node": "v22.24.0"
+}
