@@ -151,6 +151,8 @@
     resultYou: $('resultYou'),
     resultAi: $('resultAi'),
     resultDraw: $('resultDraw'),
+    resultRateYou: $('resultRateYou'),
+    resultRateAi: $('resultRateAi'),
     resultDelta: $('resultDelta'),
     resultExtra: $('resultExtra'),
     closeResult: $('closeResult'),
@@ -480,7 +482,10 @@
       return;
     }
     var r = rate();
-    var delta = (r - 1 / 3) * 100;
+    // The delta belongs to the player: their own win rate against the 33.3%
+    // baseline. The AI's rate gets its own cell so both are visible.
+    var playerRate = state.stats.rounds ? state.stats.you / state.stats.rounds : 0;
+    var delta = (playerRate - 1 / 3) * 100;
 
     if (challengeOn()) {
       var m = margin();
@@ -511,6 +516,8 @@
     els.resultYou.textContent = state.stats.you;
     els.resultAi.textContent = state.stats.ai;
     els.resultDraw.textContent = state.stats.draw;
+    els.resultRateYou.textContent = pct(playerRate);
+    els.resultRateAi.textContent = pct(r);
     els.resultDelta.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1);
     els.resultDelta.style.color = delta >= 0 ? 'var(--green)' : 'var(--rose)';
 
