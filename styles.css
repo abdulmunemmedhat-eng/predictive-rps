@@ -19,7 +19,7 @@
 * { box-sizing: border-box; }
 
 /* the hidden attribute must win over any display rule below */
-[hidden] { display: none !important; }
+[hidden], .progress[hidden], .result-card[hidden] { display: none !important; }
 
 /* numbers stay left-to-right inside an RTL page */
 .stat b, .rate-head b, .result-big b, .result-grid b, .fighter-score,
