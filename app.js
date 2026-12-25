@@ -219,6 +219,8 @@
     $('resultAi').textContent = stats.ai;
     var delta = (r - 1 / 3) * 100;
     $('resultDelta').textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1);
+    $('resultDelta').setAttribute('dir', 'ltr');
+    $('resultRate').setAttribute('dir', 'ltr');
     $('resultDelta').style.color = delta >= 0 ? 'var(--green)' : 'var(--rose)';
     els.shareNote.textContent = '';
     els.resultCard.hidden = false;
