@@ -341,9 +341,12 @@
     var html = '';
 
     regimes.forEach(function (regime) {
-      var opponents = Object.keys(cells)
-        .filter(function (k) { return k.indexOf(regime + '|') === 0; })
-        .map(function (k) { return k.split('|')[2]; });
+      var opponents = [];
+      Object.keys(cells).forEach(function (k) {
+        if (k.indexOf(regime + '|') !== 0) return;
+        var opp = k.split('|')[2];
+        if (opponents.indexOf(opp) < 0) opponents.push(opp);
+      });
 
       // keep a stable order
       var order = ['random', 'constant', 'cycle', 'human', 'human2', 'drifter', 'phases'];
